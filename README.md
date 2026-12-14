@@ -1,6 +1,6 @@
 # HelpDesk Agent · Buổi 1
 
-Doanh nghiệp hư cấu: **Minh Chau Corporation**, cửa hàng bán thiết bị văn phòng.
+Doanh nghiệp: **Minh Chau Technologies Corporation** (MCT Corp.), Doanh nghiệp chuyên cung cấp và phân phối các thiết bị, giải pháp công nghệ và hệ thống trang thiết bị văn phòng.
 
 Năm loại yêu cầu khách thường gửi:
 
