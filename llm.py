@@ -11,7 +11,7 @@ MODEL = "Qwen-27B"
 def classify_with_llm(question: str) -> IntentClassification:
     key = os.environ.get("HCMUS_API_KEY")
     if not key:
-        raise RuntimeError("Thiếu HCMUS_API_KEY; hãy đặt biến môi trường trước khi dùng --real")
+        raise RuntimeError("Thiếu HCMUS_API_KEY; hãy đặt biến môi trường trước khi chạy agent")
     payload = {
         "model": MODEL,
         "messages": [
@@ -33,4 +33,5 @@ def classify_with_llm(question: str) -> IntentClassification:
     if content.startswith("```"):
         content = content.split("\n", 1)[1].rsplit("```", 1)[0].strip()
     return IntentClassification.model_validate(json.loads(content))
+
 

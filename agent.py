@@ -10,9 +10,9 @@ def run(question: str, max_steps: int = 4, max_repeats: int = 2,
         order_tool=lookup_order, stock_tool=check_stock) -> str:
     if max_steps < 1 or max_repeats < 1:
         raise ValueError("max_steps và max_repeats phải >= 1")
-    parsed = classify_with_llm(question)
     seen: dict[str, int] = {}
     for step in range(1, max_steps + 1):
+        parsed = classify_with_llm(question)
         if parsed.intent == Intent.TRACK_ORDER and parsed.order_id:
             name, args, tool = "lookup_order", {"order_id": parsed.order_id}, order_tool
         elif parsed.intent == Intent.CHECK_STOCK:
@@ -35,4 +35,5 @@ def run(question: str, max_steps: int = 4, max_repeats: int = 2,
         if not observation.get("retryable", False):
             return f"DONE sau {step} bước: {observation}"
     return f"STOPPED: hết ngân sách {max_steps} bước; chưa có câu trả lời."
+
 
