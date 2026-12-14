@@ -19,7 +19,7 @@ def classify_with_llm(question: str) -> IntentClassification:
         "model": MODEL,
         "messages": [
             {"role": "system", "content": (
-                "Phân loại yêu cầu khách hàng của An Nhiên Tech. "
+                "Phân loại yêu cầu khách hàng của Minh Chau Corporation. "
                 "Chỉ trả JSON với đúng 3 trường: intent, order_id, phone. "
                 "intent thuộc track_order, check_stock, shipping, return, warranty, other. "
                 "Nếu không có mã đơn hoặc số điện thoại, đặt null. Không tự bịa thông tin."
@@ -43,6 +43,7 @@ def classify_with_llm(question: str) -> IntentClassification:
     if content.startswith("```"):
         content = content.split("\n", 1)[1].rsplit("```", 1)[0].strip()
     return IntentClassification.model_validate(json.loads(content))
+
 
 
 
