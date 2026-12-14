@@ -3,6 +3,14 @@ from agent import run
 
 
 class StopConditionsTest(unittest.TestCase):
+    def setUp(self):
+        from unittest.mock import patch
+        from schema import Intent, IntentClassification
+        self.classifier = patch("agent.classify_with_llm", return_value=
+                                IntentClassification(intent=Intent.TRACK_ORDER, order_id="AN1001", phone=None))
+        self.classifier.start()
+        self.addCleanup(self.classifier.stop)
+
     def test_answer_with_one_step(self):
         self.assertIn("DONE sau 1 bước", run("Đơn AN1001 ở đâu?", max_steps=1))
 
@@ -21,4 +29,31 @@ class StopConditionsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class LlmClassificationTest(unittest.TestCase):
+    def test_missing_key(self):
+        from unittest.mock import patch
+        from llm import classify_with_llm
+        with patch.dict("os.environ", {}, clear=True):
+            with self.assertRaisesRegex(RuntimeError, "HCMUS_API_KEY"):
+                classify_with_llm("Đơn AN1001?")
+
+    def test_uses_api_response_and_validates_schema(self):
+        import io
+        from unittest.mock import patch
+        from llm import classify_with_llm
+
+        class Response:
+            def __enter__(self):
+                return io.BytesIO(b'{"choices":[{"message":{"content":"{\\"intent\\":\\"track_order\\",\\"order_id\\":\\"AN1001\\",\\"phone\\":null}"}}]}')
+            def __exit__(self, *args):
+                return False
+
+        with patch.dict("os.environ", {"HCMUS_API_KEY": "test-key"}):
+            with patch("llm.urlopen", return_value=Response()) as send:
+                result = classify_with_llm("Đơn AN1001?")
+        self.assertEqual(result.order_id, "AN1001")
+        request = send.call_args.args[0]
+        self.assertEqual(request.get_header("Authorization"), "Bearer test-key")
+
 
