@@ -10,14 +10,17 @@ Năm loại yêu cầu khách thường gửi:
 4. Yêu cầu đổi hoặc trả hàng.
 5. Hỏi thông tin bảo hành.
 
-Chạy demo: `python demo.py`. Cần Python 3.10+ và `pip install -r requirements.txt`.
-Dữ liệu trong `data/` là dữ liệu giả; demo không gọi API bên ngoài.
+## Cài đặt và chạy
 
-## Cách agent chạy
+Cần Python 3.10+ và API key cho HCMUS Qwen-27B. Cài dependency:
 
-`python demo.py` chạy hoàn toàn offline, không cần API key. Hàm `classify()` trong `agent.py` dùng từ khóa và regex để nhận diện ý định, mã đơn hàng và số điện thoại. Vòng lặp gọi tool đọc JSON rồi trả câu trả lời. Khi tool báo lỗi có thể thử lại, vòng lặp dừng theo `max_steps` hoặc `max_repeats` và chuyển cho nhân viên hỗ trợ.
+```powershell
+python -m pip install -r requirements.txt
+$env:HCMUS_API_KEY = "<API key>"
+python demo.py
+```
 
-Đây là bản tối thiểu theo bài lab: chưa dùng LLM và chưa hiểu câu hỏi ngoài các mẫu từ khóa đã định nghĩa. Muốn dùng LLM cần tích hợp model và cung cấp API key tương ứng; demo hiện tại không yêu cầu key.
+Agent gửi câu hỏi tới `https://api-fit.hcmus.edu.vn/v1/chat/completions` để phân loại ý định bằng model `Qwen-27B` và kiểm tra JSON trả về bằng schema Pydantic. Sau đó agent gọi tool tra đơn hàng hoặc tồn kho trên dữ liệu JSON giả. Key chỉ được đọc từ biến môi trường, không lưu trong repo. Nếu chưa đặt key, chương trình báo lỗi rõ ràng.
 
-Kiểm tra điều kiện dừng: `python -m unittest -v test_agent.py`.
+Vòng lặp giới hạn số bước bằng `max_steps`; khi tool lỗi liên tục, `max_repeats` phát hiện cùng lời gọi lặp và dừng để chuyển nhân viên. Kiểm tra: `python -m unittest -v test_agent.py`.
 

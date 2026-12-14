@@ -1,0 +1,36 @@
+"""Phân loại ý định qua HCMUS chat completions API."""
+import json
+import os
+from urllib.request import Request, urlopen
+from schema import IntentClassification
+
+API_URL = "https://api-fit.hcmus.edu.vn/v1/chat/completions"
+MODEL = "Qwen-27B"
+
+
+def classify_with_llm(question: str) -> IntentClassification:
+    key = os.environ.get("HCMUS_API_KEY")
+    if not key:
+        raise RuntimeError("Thiếu HCMUS_API_KEY; hãy đặt biến môi trường trước khi dùng --real")
+    payload = {
+        "model": MODEL,
+        "messages": [
+            {"role": "system", "content": (
+                "Phân loại yêu cầu khách hàng của An Nhiên Tech. "
+                "Chỉ trả JSON với đúng 3 trường: intent, order_id, phone. "
+                "intent thuộc track_order, check_stock, shipping, return, warranty, other. "
+                "Nếu không có mã đơn hoặc số điện thoại, đặt null. Không tự bịa thông tin."
+            )},
+            {"role": "user", "content": question},
+        ],
+        "temperature": 0,
+    }
+    request = Request(API_URL, data=json.dumps(payload).encode("utf-8"), method="POST",
+                      headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"})
+    with urlopen(request, timeout=30) as response:
+        body = json.load(response)
+    content = body["choices"][0]["message"]["content"].strip()
+    if content.startswith("```"):
+        content = content.split("\n", 1)[1].rsplit("```", 1)[0].strip()
+    return IntentClassification.model_validate(json.loads(content))
+
