@@ -1,7 +1,9 @@
+Kết quả mẫu từ bộ phân loại mô phỏng (chưa gọi Qwen API thật; môi trường chạy chưa có HCMUS_API_KEY).
 Q: Đơn AN1001 của tôi đang ở đâu? SĐT 0901234567
 A: DONE sau 1 bước: {'order_id': 'AN1001', 'phone': '0901234567', 'status': 'Đang giao', 'eta': '2026-12-16'}
 Q: Kho còn PEN-01 không?
 A: DONE sau 1 bước: {'sku': 'PEN-01', 'name': 'Bút bi xanh', 'quantity': 42}
 Q: Đơn AN9999 của tôi đang ở đâu?
 A: DONE sau 1 bước: {'error': 'Không tìm thấy đơn hàng'}
+
 
