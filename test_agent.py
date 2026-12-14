@@ -58,6 +58,19 @@ class LlmClassificationTest(unittest.TestCase):
         self.assertEqual(request.get_header("Authorization"), "Bearer test-key")
 
 
+
+
+    def test_forbidden_explains_next_step(self):
+        from urllib.error import HTTPError
+        from unittest.mock import patch
+        from llm import classify_with_llm
+        error = HTTPError("https://api-fit.hcmus.edu.vn/v1/chat/completions", 403,
+                          "Forbidden", {}, None)
+        with patch.dict("os.environ", {"HCMUS_API_KEY": "test-key"}):
+            with patch("llm.urlopen", side_effect=error):
+                with self.assertRaisesRegex(RuntimeError, "403 Forbidden"):
+                    classify_with_llm("Đơn AN1001?")
+
 if __name__ == "__main__":
     unittest.main()
 

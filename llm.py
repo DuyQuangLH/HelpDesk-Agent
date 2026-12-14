@@ -2,6 +2,7 @@
 import json
 import os
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError
 from schema import IntentClassification
 
 API_URL = "https://api-fit.hcmus.edu.vn/v1/chat/completions"
@@ -27,11 +28,17 @@ def classify_with_llm(question: str) -> IntentClassification:
     }
     request = Request(API_URL, data=json.dumps(payload).encode("utf-8"), method="POST",
                       headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"})
-    with urlopen(request, timeout=30) as response:
-        body = json.load(response)
+    try:
+        with urlopen(request, timeout=30) as response:
+            body = json.load(response)
+    except HTTPError as exc:
+        if exc.code == 403:
+            raise RuntimeError("HCMUS API trả 403 Forbidden: kiểm tra API key, quyền dùng model Qwen-27B và endpoint; thử cùng key bằng curl để phân biệt lỗi client.") from None
+        raise RuntimeError(f"HCMUS API trả HTTP {exc.code}: {exc.reason}") from None
     content = body["choices"][0]["message"]["content"].strip()
     if content.startswith("```"):
         content = content.split("\n", 1)[1].rsplit("```", 1)[0].strip()
     return IntentClassification.model_validate(json.loads(content))
+
 
 
