@@ -8,7 +8,7 @@ class StopConditionsTest(unittest.TestCase):
         from schema import Intent, IntentClassification
         self.classifier = patch("agent.classify_with_llm", return_value=
                                 IntentClassification(intent=Intent.TRACK_ORDER, order_id="AN1001", phone=None))
-        self.classifier.start()
+        self.mock_classify = self.classifier.start()
         self.addCleanup(self.classifier.stop)
 
     def test_answer_with_one_step(self):
@@ -19,6 +19,7 @@ class StopConditionsTest(unittest.TestCase):
             raise TimeoutError("shipping API timeout")
         self.assertIn("phát hiện lặp", run("Đơn AN1001 ở đâu?", max_steps=8,
                                               max_repeats=2, order_tool=timeout))
+        self.assertEqual(self.mock_classify.call_count, 3)
 
     def test_budget_exhaustion(self):
         def timeout(order_id):
@@ -55,5 +56,9 @@ class LlmClassificationTest(unittest.TestCase):
         self.assertEqual(result.order_id, "AN1001")
         request = send.call_args.args[0]
         self.assertEqual(request.get_header("Authorization"), "Bearer test-key")
+
+
+if __name__ == "__main__":
+    unittest.main()
 
 
