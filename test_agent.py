@@ -50,12 +50,12 @@ class LlmClassificationTest(unittest.TestCase):
             def __exit__(self, *args):
                 return False
 
-        with patch.dict("os.environ", {"HCMUS_API_KEY": "test-key"}):
+        with patch.dict("os.environ", {"HCMUS_API_KEY": "sk-test-key"}):
             with patch("llm.urlopen", return_value=Response()) as send:
                 result = classify_with_llm("Đơn AN1001?")
         self.assertEqual(result.order_id, "AN1001")
         request = send.call_args.args[0]
-        self.assertEqual(request.get_header("Authorization"), "Bearer test-key")
+        self.assertEqual(request.get_header("Authorization"), "Bearer sk-test-key")
 
 
 
@@ -66,12 +66,13 @@ class LlmClassificationTest(unittest.TestCase):
         from llm import classify_with_llm
         error = HTTPError("https://api-fit.hcmus.edu.vn/v1/chat/completions", 403,
                           "Forbidden", {}, None)
-        with patch.dict("os.environ", {"HCMUS_API_KEY": "test-key"}):
+        with patch.dict("os.environ", {"HCMUS_API_KEY": "sk-test-key"}):
             with patch("llm.urlopen", side_effect=error):
                 with self.assertRaisesRegex(RuntimeError, "403 Forbidden"):
                     classify_with_llm("Đơn AN1001?")
 
 if __name__ == "__main__":
     unittest.main()
+
 
 

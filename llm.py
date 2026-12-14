@@ -13,6 +13,8 @@ def classify_with_llm(question: str) -> IntentClassification:
     key = os.environ.get("HCMUS_API_KEY")
     if not key:
         raise RuntimeError("Thiếu HCMUS_API_KEY; hãy đặt biến môi trường trước khi chạy agent")
+    if not key.startswith("sk-"):
+        raise RuntimeError("HCMUS_API_KEY phải là key bắt đầu bằng sk-, không phải URL hoặc chuỗi Bearer.")
     payload = {
         "model": MODEL,
         "messages": [
@@ -27,7 +29,9 @@ def classify_with_llm(question: str) -> IntentClassification:
         "temperature": 0,
     }
     request = Request(API_URL, data=json.dumps(payload).encode("utf-8"), method="POST",
-                      headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"})
+                      headers={"Content-Type": "application/json; charset=utf-8",
+                               "Authorization": f"Bearer {key}",
+                               "User-Agent": "Mozilla/5.0"})
     try:
         with urlopen(request, timeout=30) as response:
             body = json.load(response)
@@ -39,6 +43,7 @@ def classify_with_llm(question: str) -> IntentClassification:
     if content.startswith("```"):
         content = content.split("\n", 1)[1].rsplit("```", 1)[0].strip()
     return IntentClassification.model_validate(json.loads(content))
+
 
 
 
